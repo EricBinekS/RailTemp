@@ -2,8 +2,6 @@ name: Rodar Previsão de Temperatura do Trilho
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 6 * * *' # 06:00 UTC (03:00 BRT)
 
 jobs:
   run-script:
@@ -15,10 +13,10 @@ jobs:
       - name: Checkout do Repositório
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 
+          fetch-depth: 0
 
       - name: Sincronizar com o remoto antes de rodar
-        run: git pull origin main
+        run: git pull --rebase origin main
 
       - name: Configurar Python 3.10
         uses: actions/setup-python@v5
@@ -29,7 +27,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          
+
       - name: Rodar script de previsão
         run: python main.py
 
@@ -38,15 +36,15 @@ jobs:
         with:
           commit_message: "Auto: Atualiza histórico de previsão (parquet)"
           file_pattern: "data/rail_prediction_history.parquet"
-        
+
       - name: Atualizar Release 'latest-data' com o novo Parquet
-        uses: softprops/action-gh-release@v2.0.8 
+        uses: softprops/action-gh-release@v2.0.8
         with:
-          tag_name: latest-data 
+          tag_name: latest-data
           name: "Latest Prediction Data"
           body: "Arquivo parquet atualizado pela Action."
-          prerelease: false 
+          prerelease: false
           draft: false
-          files: data/rail_prediction_history.parquet 
+          files: data/rail_prediction_history.parquet
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
